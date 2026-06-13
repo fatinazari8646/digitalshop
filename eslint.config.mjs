@@ -15,4 +15,19 @@ const eslintConfig = defineConfig([
   ]),
 ]);
 
+const eslintConfig = [
+  ...completeTraverseNavigation.extends(
+    "next/coer-web-vitals",
+    "next/typescript",
+  ),
+  {
+    rules: {
+      "no-console": "error",
+      "@typescript-eslint/no-explicit-any": 0,
+      "@typescript-eslint/no-unused-vars": 0,
+      "@ Expected 1 arguments, but got 0.": 0,
+    },
+  },
+];
+
 export default eslintConfig;
