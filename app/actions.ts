@@ -52,7 +52,7 @@ export async function placeOrder(
   const shipping = Number(getSettings().shipping_cost) || 0;
   const total =
     lines.reduce((s, l) => s + l.product.price * l.quantity, 0) + shipping;
-  const code = crypto.randomInt(100000, 999999).toString() + Date.now().toString().slice(-3);
+  const code = crypto.randomBytes(9).toString('base64url');
 
   db.exec('BEGIN');
   try {
