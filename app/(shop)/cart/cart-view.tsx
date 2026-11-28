@@ -3,14 +3,25 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useActionState, useEffect } from 'react';
+import type { CartItem } from '@/components/cart';
 import { useCart } from '@/components/cart';
 import { CartIcon, TrashIcon } from '@/components/icons';
 import { formatPrice, toFaDigits } from '@/lib/format';
 import { placeOrder, type FormState } from '@/app/actions';
 import { submitWithoutReset } from '@/components/submit-without-reset';
 
-export function CartView({ shipping }: { shipping: number }) {
-  const { items, ready, subtotal, setQuantity, remove, clear } = useCart();
+type CatalogEntry = Pick<CartItem, 'id' | 'name' | 'price' | 'stock' | 'image'>;
+
+export function CartView({
+  shipping,
+  catalog,
+}: {
+  shipping: number;
+  catalog: Record<number, CatalogEntry>;
+}) {
+  const { items: saved, ready, setQuantity, remove, clear } = useCart();
+  const items = saved.map((i) => ({ ...i, ...catalog[i.id] }));
+  const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const router = useRouter();
   const [state, action, pending] = useActionState<FormState, FormData>(placeOrder, {});
 
@@ -71,6 +82,7 @@ export function CartView({ shipping }: { shipping: number }) {
         <form onSubmit={submitWithoutReset(action)} className="card space-y-4 p-5">
           <h2 className="font-bold">اطلاعات ارسال</h2>
           <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ id: i.id, quantity: i.quantity })))} />
+          <input type="hidden" name="expected_total" value={subtotal + shipping} />
           <div><label className="label">نام و نام خانوادگی *</label><input name="name" required className="input" /></div>
           <div><label className="label">شماره موبایل *</label><input name="phone" required inputMode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" className="input" dir="ltr" /></div>
           <div><label className="label">آدرس کامل *</label><textarea name="address" required rows={3} className="input" /></div>

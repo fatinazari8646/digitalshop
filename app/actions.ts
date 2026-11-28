@@ -52,6 +52,9 @@ export async function placeOrder(
   const shipping = Number(getSettings().shipping_cost) || 0;
   const total =
     lines.reduce((s, l) => s + l.product.price * l.quantity, 0) + shipping;
+  const expected = Number(str(formData, 'expected_total'));
+  if (expected && expected !== total)
+    return { error: 'قیمت یا هزینه ارسال تغییر کرده است. صفحه را تازه کنید و مبلغ جدید را بررسی کنید.' };
   const code = crypto.randomBytes(9).toString('base64url');
 
   db.exec('BEGIN');
