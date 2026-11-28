@@ -34,6 +34,7 @@ const IMAGE_TYPES: Record<string, string> = {
 async function saveUpload(file: File) {
   const ext = IMAGE_TYPES[file.type];
   if (!ext) throw new Error('فرمت تصویر پشتیبانی نمی‌شود (jpg, png, webp, gif, svg).');
+  if (file.size > 10 * 1024 * 1024) throw new Error('حجم تصویر نباید بیشتر از ۱۰ مگابایت باشد.');
   const name = `${crypto.randomUUID()}${ext}`;
   await fs.writeFile(
     path.join(/*turbopackIgnore: true*/ UPLOAD_DIR, name),
