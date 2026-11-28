@@ -26,7 +26,7 @@ export function Header({ siteName }: { siteName: string }) {
     <header className="sticky top-0 z-30 border-b border-jade-100 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4">
         <button
-          className="rounded-lg p-2 text-jade-700 hover:bg-jade-50 md:hidden"
+          className="rounded-lg p-2 text-jade-700 hover:bg-jade-50 lg:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-label="منو"
         >
@@ -39,7 +39,7 @@ export function Header({ siteName }: { siteName: string }) {
           <span className="text-xl font-extrabold text-jade-800">{siteName}</span>
         </Link>
 
-        <nav className="ms-6 hidden items-center gap-1 md:flex">
+        <nav className="ms-6 hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -81,7 +81,7 @@ export function Header({ siteName }: { siteName: string }) {
       </div>
 
       {open && (
-        <nav className="border-t border-jade-100 px-4 py-3 md:hidden">
+        <nav className="border-t border-jade-100 px-4 py-3 lg:hidden">
           <form action="/products" className="mb-3">
             <input name="q" placeholder="جستجوی محصول..." className="input" />
           </form>
