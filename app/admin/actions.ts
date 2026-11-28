@@ -10,6 +10,8 @@ import {
   checkCredentials,
   createSession,
   destroySession,
+  isLoginLocked,
+  recordLoginResult,
   requireAdmin,
 } from '@/lib/auth';
 import { DEFAULT_SETTINGS } from '@/lib/settings-defaults';
@@ -47,8 +49,11 @@ export async function login(
   _prev: AdminState,
   formData: FormData,
 ): Promise<AdminState> {
-  if (!checkCredentials(str(formData, 'username'), str(formData, 'password')))
-    return { error: 'نام کاربری یا رمز عبور اشتباه است.' };
+  if (await isLoginLocked())
+    return { error: 'تعداد تلاش‌های ناموفق زیاد است. ۱۵ دقیقه دیگر دوباره امتحان کنید.' };
+  const ok = checkCredentials(str(formData, 'username'), str(formData, 'password'));
+  await recordLoginResult(ok);
+  if (!ok) return { error: 'نام کاربری یا رمز عبور اشتباه است.' };
   await createSession();
   redirect('/admin');
 }

@@ -17,6 +17,28 @@ function sign(value: string) {
   return crypto.createHmac('sha256', secret()).update(value).digest('hex');
 }
 
+const failures = new Map<string, { count: number; until: number }>();
+const MAX_FAILURES = 5;
+const LOCK_MS = 15 * 60 * 1000;
+
+async function clientKey() {
+  const h = await headers();
+  return h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local';
+}
+
+export async function isLoginLocked() {
+  const f = failures.get(await clientKey());
+  return !!f && f.count >= MAX_FAILURES && f.until > Date.now();
+}
+
+export async function recordLoginResult(ok: boolean) {
+  const key = await clientKey();
+  if (ok) return void failures.delete(key);
+  const f = failures.get(key);
+  const count = f && f.until > Date.now() ? f.count + 1 : 1;
+  failures.set(key, { count, until: Date.now() + LOCK_MS });
+}
+
 export function checkCredentials(username: string, password: string) {
   const expectedUser = process.env.ADMIN_USERNAME ?? 'admin';
   const expectedPass = process.env.ADMIN_PASSWORD ?? 'admin123';
