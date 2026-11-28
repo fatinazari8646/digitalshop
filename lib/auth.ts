@@ -19,24 +19,42 @@ function sign(value: string) {
 
 const failures = new Map<string, { count: number; until: number }>();
 const MAX_FAILURES = 5;
+const MAX_GLOBAL_FAILURES = 30;
+const GLOBAL = '*';
 const LOCK_MS = 15 * 60 * 1000;
 
+// The last X-Forwarded-For entry is the one added by the nearest proxy, so
+// clients can't choose it. A global cap still applies if headers are spoofed.
 async function clientKey() {
   const h = await headers();
-  return h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local';
+  const forwarded = h.get('x-forwarded-for')?.split(',').map((s) => s.trim());
+  return forwarded?.filter(Boolean).at(-1) || h.get('x-real-ip') || 'local';
+}
+
+function locked(key: string, max: number) {
+  const f = failures.get(key);
+  return !!f && f.count >= max && f.until > Date.now();
+}
+
+function bump(key: string, now: number) {
+  const f = failures.get(key);
+  failures.set(key, {
+    count: f && f.until > now ? f.count + 1 : 1,
+    until: now + LOCK_MS,
+  });
 }
 
 export async function isLoginLocked() {
-  const f = failures.get(await clientKey());
-  return !!f && f.count >= MAX_FAILURES && f.until > Date.now();
+  return locked(GLOBAL, MAX_GLOBAL_FAILURES) || locked(await clientKey(), MAX_FAILURES);
 }
 
 export async function recordLoginResult(ok: boolean) {
   const key = await clientKey();
   if (ok) return void failures.delete(key);
-  const f = failures.get(key);
-  const count = f && f.until > Date.now() ? f.count + 1 : 1;
-  failures.set(key, { count, until: Date.now() + LOCK_MS });
+  const now = Date.now();
+  for (const [k, f] of failures) if (f.until <= now) failures.delete(k);
+  bump(key, now);
+  bump(GLOBAL, now);
 }
 
 export function checkCredentials(username: string, password: string) {
