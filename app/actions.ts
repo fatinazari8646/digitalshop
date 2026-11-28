@@ -30,14 +30,20 @@ export async function placeOrder(
   } catch {
     return { error: 'سبد خرید نامعتبر است.' };
   }
-  items = items.filter((i) => Number.isInteger(i.id) && i.quantity > 0);
+  const merged = new Map<number, number>();
+  for (const i of Array.isArray(items) ? items : []) {
+    const quantity = Math.floor(Number(i?.quantity));
+    if (Number.isInteger(i?.id) && quantity > 0)
+      merged.set(i.id, (merged.get(i.id) ?? 0) + quantity);
+  }
+  items = [...merged].map(([id, quantity]) => ({ id, quantity }));
   if (!items.length) return { error: 'سبد خرید شما خالی است.' };
 
   const lines = [];
   for (const item of items) {
     const p = getProduct(item.id);
     if (!p || !p.active) return { error: 'یکی از محصولات سبد دیگر موجود نیست.' };
-    const quantity = Math.floor(item.quantity);
+    const quantity = item.quantity;
     if (p.stock < quantity)
       return { error: `موجودی «${p.name}» کافی نیست.` };
     lines.push({ product: p, quantity });
@@ -60,11 +66,12 @@ export async function placeOrder(
       'INSERT INTO order_items (order_id, product_id, name, price, quantity) VALUES (?, ?, ?, ?, ?)',
     );
     const decStock = db.prepare(
-      'UPDATE products SET stock = stock - ? WHERE id = ?',
+      'UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?',
     );
     for (const l of lines) {
       insertItem.run(orderId, l.product.id, l.product.name, l.product.price, l.quantity);
-      decStock.run(l.quantity, l.product.id);
+      if (!decStock.run(l.quantity, l.product.id, l.quantity).changes)
+        throw new Error('out of stock');
     }
     db.exec('COMMIT');
   } catch {
