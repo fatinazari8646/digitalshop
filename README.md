@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# فروشگاه یشم (digitalshop)
 
-## Getting Started
+فروشگاه اینترنتی فارسی و راست‌چین با Next.js 16، همراه با سبد خرید، صفحه‌های «درباره ما» و «تماس با ما» و پنل مدیریت.
 
-First, run the development server:
+## اجرا
+
+نیازمند Node.js نسخه ۲۲.۵ یا بالاتر (از `node:sqlite` داخلی استفاده می‌شود).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # حالت توسعه روی http://localhost:3000
+# یا برای اجرای نهایی:
+npm run build && npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+اطلاعات (محصولات، سفارش‌ها، پیام‌ها، تنظیمات) در `data/shop.db` و تصاویر آپلودشده در `data/uploads/` ذخیره می‌شوند. در اولین اجرا، محصولات و دسته‌بندی‌های نمونه به‌صورت خودکار ساخته می‌شوند. برای شروع دوباره با داده‌های نمونه، پوشه `data` را حذف کنید.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## پنل مدیریت
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+آدرس: `/admin` — نام کاربری و رمز پیش‌فرض: `admin` / `admin123`
 
-## Learn More
+قبل از انتشار سایت حتماً این متغیرهای محیطی را تنظیم کنید (مثلاً در فایل `.env.local`):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+ADMIN_USERNAME=your-username
+ADMIN_PASSWORD=a-strong-password
+SESSION_SECRET=a-long-random-string
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+امکانات پنل: افزودن/ویرایش/حذف محصول (نام، توضیحات، قیمت، قیمت قبل از تخفیف، موجودی، تصویر، دسته‌بندی، ویژه/فعال)، مدیریت دسته‌بندی‌ها، مشاهده سفارش‌ها و تغییر وضعیت آن‌ها، پیام‌های فرم تماس، و ویرایش نام فروشگاه، متن بنر، متن «درباره ما»، اطلاعات تماس و هزینه ارسال.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## نکات
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- درگاه پرداخت آنلاین هنوز وصل نشده است؛ سفارش‌ها ثبت می‌شوند و فروشنده برای پرداخت با مشتری هماهنگ می‌کند.
+- تصاویر نمونه محصولات در `public/products/` قرار دارند و از پنل مدیریت قابل جایگزینی هستند.

@@ -5,6 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -14,20 +19,5 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
   ]),
 ]);
-
-const eslintConfig = [
-  ...completeTraverseNavigation.extends(
-    "next/coer-web-vitals",
-    "next/typescript",
-  ),
-  {
-    rules: {
-      "no-console": "error",
-      "@typescript-eslint/no-explicit-any": 0,
-      "@typescript-eslint/no-unused-vars": 0,
-      "@ Expected 1 arguments, but got 0.": 0,
-    },
-  },
-];
 
 export default eslintConfig;
