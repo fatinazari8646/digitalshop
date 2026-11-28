@@ -147,12 +147,30 @@ export async function deleteCategory(formData: FormData) {
 export async function updateOrderStatus(formData: FormData) {
   await requireAdmin();
   const status = str(formData, 'status');
-  if (!(status in ORDER_STATUSES)) return;
-  db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(
-    status,
-    num(formData, 'id'),
-  );
-  revalidatePath('/admin', 'layout');
+  const id = num(formData, 'id');
+  if (!(status in ORDER_STATUSES) || !id) return;
+  const order = db.prepare('SELECT status FROM orders WHERE id = ?').get(id) as
+    | { status: string }
+    | undefined;
+  if (!order || order.status === status) return;
+  const sign =
+    status === 'cancelled' ? 1 : order.status === 'cancelled' ? -1 : 0;
+  db.exec('BEGIN');
+  try {
+    db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
+    if (sign)
+      db.prepare(
+        `UPDATE products SET stock = MAX(0, stock + ? * (
+           SELECT COALESCE(SUM(quantity), 0) FROM order_items
+           WHERE order_id = ? AND product_id = products.id))
+         WHERE id IN (SELECT product_id FROM order_items WHERE order_id = ?)`,
+      ).run(sign, id, id);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  revalidatePath('/', 'layout');
 }
 
 export async function toggleMessageRead(formData: FormData) {
