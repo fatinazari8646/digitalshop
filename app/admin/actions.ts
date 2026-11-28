@@ -160,14 +160,23 @@ export async function updateOrderStatus(formData: FormData) {
   if (!order || order.status === status) return;
   const sign =
     status === 'cancelled' ? 1 : order.status === 'cancelled' ? -1 : 0;
+  if (sign === -1) {
+    const short = db
+      .prepare(
+        `SELECT 1 FROM order_items oi JOIN products p ON p.id = oi.product_id
+         WHERE oi.order_id = ? GROUP BY p.id HAVING p.stock < SUM(oi.quantity)`,
+      )
+      .get(id);
+    if (short) return;
+  }
   db.exec('BEGIN');
   try {
     db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
     if (sign)
       db.prepare(
-        `UPDATE products SET stock = MAX(0, stock + ? * (
+        `UPDATE products SET stock = stock + ? * (
            SELECT COALESCE(SUM(quantity), 0) FROM order_items
-           WHERE order_id = ? AND product_id = products.id))
+           WHERE order_id = ? AND product_id = products.id)
          WHERE id IN (SELECT product_id FROM order_items WHERE order_id = ?)`,
       ).run(sign, id, id);
     db.exec('COMMIT');
