@@ -177,11 +177,12 @@ export async function saveSettings(
   const stmt = db.prepare(
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
   );
+  const shipping = toEnDigits(str(formData, 'shipping_cost')).replace(/[,،٬]/g, '') || '0';
+  if (formData.has('shipping_cost') && !/^\d+$/.test(shipping))
+    return { error: 'هزینه ارسال باید یک عدد صحیح و بدون واحد باشد (مثلاً ۵۰۰۰۰).' };
   for (const key of Object.keys(DEFAULT_SETTINGS)) {
     if (!formData.has(key)) continue;
-    let value = str(formData, key);
-    if (key === 'shipping_cost') value = String(num(formData, key) ?? 0);
-    stmt.run(key, value);
+    stmt.run(key, key === 'shipping_cost' ? shipping : str(formData, key));
   }
   revalidatePath('/', 'layout');
   return { ok: true };
