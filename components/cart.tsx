@@ -24,7 +24,7 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   add: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void;
-  setQuantity: (id: number, quantity: number) => void;
+  setQuantity: (id: number, quantity: number, stock?: number) => void;
   remove: (id: number) => void;
   clear: () => void;
 };
@@ -63,15 +63,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const setQuantity = useCallback((id: number, quantity: number) => {
-    setItems((prev) =>
-      prev.map((i) =>
-        i.id === id
-          ? { ...i, quantity: Math.max(1, Math.min(quantity, i.stock)) }
-          : i,
-      ),
-    );
-  }, []);
+  const setQuantity = useCallback(
+    (id: number, quantity: number, stock?: number) => {
+      setItems((prev) =>
+        prev.map((i) => {
+          if (i.id !== id) return i;
+          const max = stock ?? i.stock;
+          return { ...i, stock: max, quantity: Math.max(1, Math.min(quantity, max)) };
+        }),
+      );
+    },
+    [],
+  );
 
   const remove = useCallback(
     (id: number) => setItems((prev) => prev.filter((i) => i.id !== id)),

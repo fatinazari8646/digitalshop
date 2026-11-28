@@ -55,9 +55,9 @@ export function CartView({
               <div className="mt-1 text-sm text-gray-500">{formatPrice(i.price)} تومان</div>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex items-center rounded-lg border border-jade-200">
-                  <button className="px-3 py-1 text-jade-700 disabled:opacity-40" onClick={() => setQuantity(i.id, i.quantity + 1)} disabled={i.quantity >= i.stock}>+</button>
+                  <button className="px-3 py-1 text-jade-700 disabled:opacity-40" onClick={() => setQuantity(i.id, i.quantity + 1, i.stock)} disabled={i.quantity >= i.stock}>+</button>
                   <span className="w-7 text-center text-sm font-bold">{toFaDigits(i.quantity)}</span>
-                  <button className="px-3 py-1 text-jade-700 disabled:opacity-40" onClick={() => setQuantity(i.id, i.quantity - 1)} disabled={i.quantity <= 1}>−</button>
+                  <button className="px-3 py-1 text-jade-700 disabled:opacity-40" onClick={() => setQuantity(i.id, i.quantity - 1, i.stock)} disabled={i.quantity <= 1}>−</button>
                 </div>
                 <button onClick={() => remove(i.id)} className="text-gray-400 hover:text-red-500" aria-label="حذف"><TrashIcon /></button>
               </div>
